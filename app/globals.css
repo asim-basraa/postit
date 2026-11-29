@@ -1807,6 +1807,8 @@ html, body { max-width: 100%; overflow-x: clip; }
 /* Margins on paper, as a printed document has, rather than text running to the
    edge when the dialog's margins are set to none. */
 @page { margin: 16mm 15mm; }
+<<<<<<< HEAD
+=======
 
 /* Wave lives elsewhere now; what it left here is read-only. */
 .wave-moved {
@@ -2206,3 +2208,4 @@ a.tree-folder-name[aria-current="page"] { color: var(--accent); }
 .btn { white-space: nowrap; }
 .page-actions { flex-wrap: wrap; }
 @media (max-width: 40rem) { .page-actions { justify-content: flex-start; } }
+>>>>>>> 335e752 (Lay Post-it out like a documentation site: sidebar, top bar, contents rail)
