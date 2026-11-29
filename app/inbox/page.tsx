@@ -44,8 +44,9 @@ export default async function InboxPage({
   const messages = open ? await readNote(open.note_id) : [];
 
   return (
-    <main className="shell">
+    <>
       <AppHeader email={user.email} admin={admin} />
+      <main className="shell">
 
       <h1>Inbox</h1>
       <p className="lede">
@@ -74,5 +75,6 @@ export default async function InboxPage({
         )}
       </p>
     </main>
+    </>
   );
 }

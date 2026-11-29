@@ -124,6 +124,10 @@ test.describe("At phone width", () => {
     // reachable by tapping.
     await page.goto(`/s/${SPACE}/wide-things`);
 
+    // At phone width the tree is in a drawer behind the Menu button, the way a
+    // documentation site keeps its sidebar out of the way of the page.
+    await page.getByRole("button", { name: "Menu" }).click();
+
     const row = page.locator(".tree-row", { hasText: "Wide Things" });
     await expect(
       row.getByRole("button", { name: "Share Wide Things" }),
@@ -148,17 +152,21 @@ test.describe("At phone width", () => {
     ).toBeHidden();
   });
 
-  test("the space view still stacks to one column", async () => {
-    // The desktop layout became full width with the tree pinned hard left. At
-    // this width the two columns must still become one, with the tree below the
-    // page rather than a 16rem rail eating half a phone.
+  test("the space view gives the page the whole width", async () => {
+    // On a desk the tree is a fixed column at the left. At this width it must
+    // not eat half a phone: it is a drawer, closed until the Menu button opens
+    // it, and the page has the screen to itself.
     await page.goto(`/s/${SPACE}`);
 
-    const columns = await page.evaluate(() => {
-      const body = document.querySelector(".space-body");
-      return body ? getComputedStyle(body).gridTemplateColumns.split(" ").length : 0;
-    });
-    expect(columns).toBe(1);
+    await expect(page.locator(".space-sidebar")).toBeHidden();
+    const content = await page.locator(".space-content").boundingBox();
+    expect(content?.x ?? 99).toBeLessThan(2);
+    expect(content?.width ?? 0).toBeGreaterThan(350);
+
+    await page.getByRole("button", { name: "Menu" }).click();
+    await expect(page.locator(".space-sidebar")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator(".space-sidebar")).toBeHidden();
   });
 
   test("and the footer is still there and still works", async () => {

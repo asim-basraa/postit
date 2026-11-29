@@ -14,7 +14,9 @@ import { Tree } from "./Tree";
 import { Search } from "./Search";
 import { SpaceName } from "./SpaceName";
 import { Skillset } from "./Skillset";
+import { SpaceSidebar } from "./SpaceSidebar";
 import { AppHeader } from "@/components/AppHeader";
+import { HeaderLink } from "@/components/HeaderLink";
 
 export const dynamic = "force-dynamic";
 
@@ -76,13 +78,14 @@ export default async function SpaceLayout({
     // The space id is in the markup because the tree's client actions need it
     // to create nodes, and tests read it rather than guessing at a UUID.
     <div className="space-shell" data-space-id={space.id}>
-      <AppHeader email={user?.email} className="space-header">
-        <SpaceName spaceId={space.id} name={space.name} canRename={owner} />
+      <AppHeader
+        email={user?.email}
+        className="space-header"
+        search={<Search spaceId={space.id} />}
+      >
         {owner ? (
           // Who is in the space, which is the decision a space owner makes.
-          // Teams used to sit beside this and no longer do: a team is a group
-          // of people in the company rather than a fixture of one space, so it
-          // is administered once, from the header, and not here.
+          // Teams are administered once, from the header, and not here.
           <>
             <Link
               href={`/spaces/${space.slug}/members`}
@@ -101,29 +104,27 @@ export default async function SpaceLayout({
         ) : null}
       </AppHeader>
 
-      <div className="space-body">
-        {/* The aside is the column, as tall as the page; the rail inside it is
-            what stays in view and scrolls. One element cannot be both: a
-            sticky box as tall as its container has nowhere to stick. */}
-        <aside className="space-sidebar">
-          <div className="space-rail">
-            <Search spaceId={space.id} />
-            {home ? (
-              <Link href={`/s/${space.slug}`} className="space-home">
-                {home.name}
-              </Link>
-            ) : null}
-            <Tree
-              spaceSlug={space.slug}
-              spaceId={space.id}
-              tree={tree}
-              rights={rights}
-              canStart={owner || canStart}
-            />
-          </div>
-        </aside>
-        <div className="space-content">{children}</div>
-      </div>
+      <SpaceSidebar home={user ? "/spaces" : "/"}>
+        {/* The space is the sidebar's first section heading, the way a
+            documentation site names the section a page belongs to. */}
+        <div className="sidebar-group">
+          <SpaceName spaceId={space.id} name={space.name} canRename={owner} />
+          {home ? (
+            <HeaderLink href={`/s/${space.slug}`} className="space-home" exact>
+              {home.name}
+            </HeaderLink>
+          ) : null}
+        </div>
+        <Tree
+          spaceSlug={space.slug}
+          spaceId={space.id}
+          tree={tree}
+          rights={rights}
+          canStart={owner || canStart}
+        />
+      </SpaceSidebar>
+
+      <div className="space-content">{children}</div>
     </div>
   );
 }

@@ -40,8 +40,9 @@ export default async function MyTeamsPage() {
   const everyTeam = admin ? await adminTeams() : [];
 
   return (
-    <main className="shell">
+    <>
       <AppHeader email={user.email} admin={admin} />
+      <main className="shell">
 
       <h1>Teams</h1>
       <p className="lede">
@@ -125,6 +126,7 @@ export default async function MyTeamsPage() {
         <NavLink href="/spaces">Back to your spaces</NavLink>
       </p>
     </main>
+    </>
   );
 }
 

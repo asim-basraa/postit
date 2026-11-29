@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { Inter } from "next/font/google";
 import { SiteFooter } from "@/components/SiteFooter";
 import "@wave/react/wave.css";
 import "./globals.css";
@@ -34,9 +35,16 @@ export const viewport: Viewport = {
  * `.page` exists to be the thing that grows, so that on a short page the footer
  * sits at the bottom of the window instead of floating under two lines of text.
  */
+/**
+ * Inter, self-hosted by Next at build time rather than fetched from Google by
+ * every reader. Exposed as a variable so the stack in globals.css decides where
+ * it sits, with the system face behind it while it loads.
+ */
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={inter.variable}>
       <body>
         <div className="page">{children}</div>
         <SiteFooter />
