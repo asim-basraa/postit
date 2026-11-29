@@ -10,6 +10,7 @@ next-env.d.ts
 /playwright-report/
 /test-results/
 /supabase/.temp/
+/supabase/.branches/
 packages/wave-figma/dist/
 packages/wave-test/dist/
 public/wave/wave-test.mjs
