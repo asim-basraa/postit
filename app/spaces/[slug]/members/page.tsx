@@ -40,8 +40,9 @@ export default async function MembersPage({
   ]);
 
   return (
-    <main className="shell">
+    <>
       <AppHeader email={user.email} />
+      <main className="shell">
 
       <h1>Who is in {space.name}</h1>
       <p className="lede">
@@ -61,5 +62,6 @@ export default async function MembersPage({
 
       <Members spaceId={space.id} initial={members} teams={teams} />
     </main>
+    </>
   );
 }

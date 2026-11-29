@@ -34,8 +34,9 @@ export default async function AccountPage() {
   const live = tokens.filter((token) => !token.revoked_at);
 
   return (
-    <main className="shell">
+    <>
       <AppHeader email={user.email} admin={admin} />
+      <main className="shell">
 
       <h1>Your account</h1>
 
@@ -102,5 +103,6 @@ export default async function AccountPage() {
         />
       </section>
     </main>
+    </>
   );
 }

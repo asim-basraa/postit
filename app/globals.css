@@ -1,44 +1,48 @@
 :root {
-  --bg: #fbfaf8;
+  /* A documentation site's palette: white page, a faintly grey sidebar,
+     hairline dividers, near-black text and one indigo accent for where you are
+     and what you can follow. */
+  --bg: #ffffff;
+  --bg-alt: #f6f6f7;
+  --bg-soft: #f1f1f3;
   --panel: #ffffff;
-  --border: #e6e2db;
-  --text: #1c1a17;
-  --muted: #6b665e;
-  --ok: #1c7c4a;
-  --bad: #b4341f;
-  --accent: #7a5c2e;
-  /* Links that carry no colour of their own. Without this they fall back to the
-     browser's own blue and, once followed, its purple — which is where the
-     purple "3 unread in your inbox" came from. Not a contrast problem: that
-     purple reads at 10.6:1 here. It is simply the browser's colour rather than
-     ours, and a followed link that turns purple looks stale. */
-  --link: #1a56db;
-  /* The three JSON scalars worth telling apart at a glance. A string is quoted
-     as well as coloured, so the colour is a second signal rather than the only
-     one. */
+  --border: #e2e2e3;
+  --divider: #e2e2e3;
+  --text: #3c3c43;
+  --heading: #1f1f24;
+  --muted: #67676c;
+  --ok: #18794e;
+  --bad: #b8272c;
+  --accent: #3451b2;
+  --accent-soft: rgba(100, 108, 255, 0.14);
+  --link: #3451b2;
   /* The colour of "not finished yet": a page under review, the HTML file mark,
-     and the warning stripe on a message. Named because dark mode needs a
-     lighter one. Darkened from #b7791f, which read at 3.5:1 on this page and
-     was being asked to carry small text: the review label, and the two-letter
-     chip beside a file's name. 5.0:1 on the background, 5.2 on a panel. */
-  --warn: #96620f;
+     and the warning stripe on a message. */
+  --warn: #915930;
   --json-string: #0b7285;
   --json-number: #9a3412;
   --json-boolean: #5b3fbf;
+  --nav-height: 64px;
+  --sidebar-width: 288px;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #16150f;
-    --panel: #1e1c16;
-    --border: #34302a;
-    --text: #f0ece4;
-    --muted: #a8a196;
-    --ok: #6ede9f;
-    --bad: #ff8f76;
-    --accent: #d9b779;
-    --link: #8ab4f8;
-    --warn: #e0a94f;
+    --bg: #1b1b1f;
+    --bg-alt: #161618;
+    --bg-soft: #202127;
+    --panel: #202127;
+    --border: #2e2e32;
+    --divider: #2e2e32;
+    --text: #dfdfd6;
+    --heading: #fffff5;
+    --muted: #98989f;
+    --ok: #3dd68c;
+    --bad: #f66f81;
+    --accent: #a8b1ff;
+    --accent-soft: rgba(100, 108, 255, 0.16);
+    --link: #a8b1ff;
+    --warn: #f9b44e;
     --json-string: #7ad0c4;
     --json-number: #f0a875;
     --json-boolean: #c3aaff;
@@ -70,7 +74,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: 15px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font: 15px/1.65 var(--font-inter, ui-sans-serif), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
   /* So the footer can be pushed to the bottom of a short page rather than
      sitting immediately under two lines of text. */
@@ -322,33 +326,6 @@ footer {
    made the People table scroll sideways on a desk with room going spare. */
 .shell-wide { max-width: 78rem; }
 
-.shell-header {
-  display: flex;
-  align-items: center;
-  /* Not space-between: pages slot their own controls in the middle, and the
-     account and sign-out must stay put rather than being redistributed. */
-  justify-content: flex-start;
-  gap: 1rem;
-  padding-bottom: 1.25rem;
-  margin-bottom: 2.5rem;
-  border-bottom: 1px solid var(--border);
-}
-
-.shell-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--text);
-  text-decoration: none;
-  /* The header wraps its middle on a narrow screen; the brand should not be
-     what gives, and a two-line brand looks like a mistake. */
-  flex: none;
-}
-
-.shell-brand svg { color: var(--accent); }
-
 .btn-small { padding: 0.35rem 0.7rem; font-size: 0.84rem; }
 
 .crumbs { font-size: 0.88rem; color: var(--muted); }
@@ -532,84 +509,6 @@ footer {
 .soon-signin { margin: 1.25rem 0 0; font-size: 0.86rem; }
 .soon-signin a { color: var(--muted); }
 .soon-signin a:hover { color: var(--text); }
-
-/* Space shell with sidebar */
-/* Full width, because a space is a workspace rather than a document: the tree
-   belongs hard against the left edge and the page belongs in all the room that
-   is left. It was a 68rem column centred in the window, which on a wide screen
-   put the sidebar somewhere in the middle of the desk. */
-.space-shell { max-width: none; margin: 0; padding: 1.25rem 2rem 3rem; }
-
-.space-header { display: flex; align-items: center; gap: 1rem; }
-.space-title {
-  flex: 1; color: var(--muted); font-size: 0.9rem;
-  display: flex; align-items: center; gap: 0.5rem; min-width: 0;
-}
-
-.space-rename {
-  background: none; border: 1px solid var(--border); border-radius: 4px;
-  color: var(--muted); font-size: 0.68rem; padding: 0.1rem 0.4rem;
-  cursor: pointer; opacity: 0; transition: opacity 0.12s;
-}
-.space-header:hover .space-rename,
-.space-rename:focus { opacity: 1; }
-.space-rename:hover { color: var(--text); border-color: var(--muted); }
-
-/* The space's own page, above the files rather than among them. */
-.space-home {
-  display: block; margin-bottom: 1.25rem; padding-bottom: 0.85rem;
-  border-bottom: 1px solid var(--border);
-  font-size: 0.88rem; font-weight: 600; color: var(--text); text-decoration: none;
-}
-.space-home:hover { color: var(--accent); }
-
-.space-body { display: grid; grid-template-columns: 16rem minmax(0, 1fr); gap: 3rem; }
-
-/* The one cap left, and it only bites past about 1900px. Prose with no measure
-   at all is a line the eye loses its place on halfway across; this keeps the
-   pane full width on every ordinary screen and stops it running to the horizon
-   on a very large one. */
-.space-content { min-width: 0; max-width: 110rem; }
-
-@media (min-width: 48rem) {
-  /* The space fills the window between header and footer, so the sidebar can
-     be a column that runs the full height without making a short page taller
-     than the window. It used to be a fixed window-height box under the header,
-     which added a header's worth of scroll to every page. */
-  .page:has(> .space-shell) { display: flex; flex-direction: column; }
-  .space-shell { flex: 1 0 auto; display: flex; flex-direction: column; padding-bottom: 0; }
-  .space-body { flex: 1 0 auto; }
-  .space-content { padding-bottom: 3rem; }
-
-  /* The column: as tall as the page, its border marking where the tree ends
-     and the page begins. */
-  .space-sidebar {
-    padding-right: 1.25rem;
-    border-right: 1px solid var(--border);
-    /* The column takes its height from the page and never lends it any: a
-       long tree scrolls in the rail instead of making a short page taller
-       than the window. */
-    contain: size;
-  }
-
-  /* The rail inside it: it stays put while the page scrolls, and scrolls within
-     itself when the tree is longer than the window. Deep trees are wider than
-     the rail and scroll across rather than cut names short (the rows are
-     max-content wide). */
-  .space-rail {
-    position: sticky;
-    top: 1.25rem;
-    max-height: min(100%, calc(100dvh - 2.5rem));
-    overflow: auto;
-    overscroll-behavior: contain;
-  }
-}
-
-@media (max-width: 48rem) {
-  .space-body { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
-  .space-sidebar { order: 2; border-top: 1px solid var(--border); padding-top: 1.5rem; }
-  .space-rail { overflow-x: auto; }
-}
 
 
 .tree { font-size: 0.88rem; }
@@ -945,10 +844,8 @@ a.tree-name[aria-current="page"] { color: var(--accent); font-weight: 600; }
 .backlinks a { font-size: 0.9rem; }
 
 /* Search */
-.search { margin-bottom: 1.25rem; }
 .input-small { padding: 0.35rem 0.55rem; font-size: 0.85rem; }
 
-.search-results { margin-top: 0.75rem; }
 .search-results ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
 .search-name { font-size: 0.88rem; font-weight: 600; }
 
@@ -1309,26 +1206,6 @@ a.tree-name[aria-current="page"] { color: var(--accent); font-weight: 600; }
 /* Making something inside a folder, from the folder. */
 .folder-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0; }
 
-.shell-actions {
-  display: flex; align-items: center; gap: 0.75rem; margin-left: auto;
-}
-
-/* The account link in the header. The address is the label, because "which of
-   my accounts is this?" is a question this product invites constantly. */
-/* Underlined, because it did not look like a link and so nobody clicked it.
-   It was styled as a label — muted, undecorated — which is what it reads as,
-   and the way to your own account was therefore invisible. The truncation stays:
-   a long address must not push the sign-out button off the row. */
-.shell-account {
-  color: var(--accent); font-size: 0.82rem;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 2px;
-  max-width: 16rem; overflow: hidden; text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.shell-account:hover { color: var(--text); }
-
 .crumb { font-size: 0.82rem; margin: 0 0 0.5rem; }
 
 .account-section {
@@ -1383,17 +1260,6 @@ a.tree-name[aria-current="page"] { color: var(--accent); font-weight: 600; }
 .diff-same { display: block; color: var(--muted); }
 
 /* People ------------------------------------------------------------------ */
-
-/* The header's own links. Same treatment as .shell-account, and for the same
-   reason: they sit in the same row and were equally invisible as links. */
-.shell-nav {
-  color: var(--accent); font-size: 0.88rem;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 2px;
-  white-space: nowrap;
-}
-.shell-nav:hover { color: var(--text); }
 
 /* A table is the right shape for this and the wrong shape for a phone, so it
    scrolls sideways inside its own box rather than making the page do it. */
@@ -1652,12 +1518,6 @@ html, body { max-width: 100%; overflow-x: clip; }
 @media (max-width: 40rem) {
   /* The header was one unwrapping row: brand, then an address up to 16rem wide,
      then People, then Sign out. On a phone that is wider than the phone. */
-  .shell-header, .space-header {
-    flex-wrap: wrap;
-    row-gap: 0.6rem;
-  }
-  .shell-actions { margin-left: 0; flex-wrap: wrap; row-gap: 0.5rem; }
-  .shell-account { max-width: 100%; }
 
   /* A table cannot be made narrow, so it is given somewhere to scroll. Only
      here: at desktop widths the real table layout is the better one, and
@@ -1665,7 +1525,6 @@ html, body { max-width: 100%; overflow-x: clip; }
   .prose table { display: block; overflow-x: auto; }
 
   .shell { padding: 1.5rem 1rem 2.5rem; }
-  .space-shell { padding: 1.25rem 1rem 2.5rem; }
 
   .prose h1 { font-size: 1.55rem; }
   .prose h2 { font-size: 1.2rem; }
@@ -1948,3 +1807,402 @@ html, body { max-width: 100%; overflow-x: clip; }
 /* Margins on paper, as a printed document has, rather than text running to the
    edge when the dialog's margins are set to none. */
 @page { margin: 16mm 15mm; }
+
+/* Wave lives elsewhere now; what it left here is read-only. */
+.wave-moved {
+  margin: 0 0 12px; padding: 8px 12px;
+  border-left: 3px solid var(--warn); background: var(--panel); color: var(--text);
+}
+
+/* =========================================================================
+   The documentation-site shell.
+
+   Modelled on the way a docs site is laid out: a top bar 64px tall with search
+   beside the brand and the places you can go at the right; inside a space, a
+   full-height sidebar at the left carrying the brand above the tree, and the
+   page in the room that is left with its contents in a rail beside it. On a
+   phone the sidebar becomes a drawer behind a Menu button.
+   ========================================================================= */
+
+h1, h2, h3, h4 { color: var(--heading); }
+
+/* Buttons ------------------------------------------------------------------ */
+:root { --btn-bg: #3451b2; --btn-bg-hover: #3a5ccc; --btn-text: #ffffff; }
+@media (prefers-color-scheme: dark) {
+  :root { --btn-bg: #5c73e7; --btn-bg-hover: #6b80ea; --btn-text: #ffffff; }
+}
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
+  font-size: 0.875rem; font-weight: 500; line-height: 1.4;
+  color: var(--btn-text); background: var(--btn-bg); border: 1px solid transparent;
+  border-radius: 8px; text-decoration: none;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+.btn:hover { background: var(--btn-bg-hover); }
+a.btn:where(:link, :visited) { color: var(--btn-text); }
+
+.btn-secondary {
+  color: var(--text); background: var(--bg-soft); border-color: transparent;
+}
+.btn-secondary:hover { background: color-mix(in oklab, var(--bg-soft) 80%, var(--text) 8%); }
+a.btn-secondary:where(:link, :visited) { color: var(--text); }
+
+.btn-small { padding: 0.3rem 0.75rem; font-size: 0.82rem; }
+
+.input { background: var(--bg); border-radius: 8px; }
+.input:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
+
+/* The top bar --------------------------------------------------------------- */
+.shell-header {
+  position: sticky; top: 0; z-index: 30;
+  /* Solid, not frosted: a backdrop-filter makes the bar the containing block
+     for anything fixed inside it, and the Skillset dialog is fixed inside it,
+     so it was trapped in a 64px strip. */
+  background: var(--bg);
+  border-bottom: 1px solid var(--divider);
+}
+
+.shell-bar {
+  display: flex; align-items: center; gap: 1rem;
+  min-height: var(--nav-height);
+  padding: 0 2rem;
+}
+
+.shell-brand {
+  display: inline-flex; align-items: center; gap: 0.55rem; flex: none;
+  font-size: 1rem; font-weight: 600; letter-spacing: -0.01em;
+  color: var(--heading); text-decoration: none;
+}
+a.shell-brand:where(:link, :visited) { color: var(--heading); }
+.shell-brand svg { color: var(--accent); }
+
+.shell-search { flex: 0 1 16rem; min-width: 0; }
+
+.shell-extra {
+  display: flex; align-items: center; gap: 0.5rem; margin-left: auto;
+}
+.shell-actions {
+  display: flex; align-items: center; gap: 0.25rem; margin-left: auto;
+}
+.shell-extra + .shell-actions { margin-left: 0.75rem; }
+
+.shell-menu { display: flex; align-items: center; }
+
+.shell-nav {
+  display: inline-flex; align-items: center; gap: 0.3rem;
+  padding: 0 0.75rem; line-height: var(--nav-height);
+  font-size: 0.875rem; font-weight: 500; white-space: nowrap;
+  text-decoration: none; transition: color 0.15s;
+}
+a.shell-nav:where(:link, :visited) { color: var(--heading); }
+a.shell-nav:hover, a.shell-nav[aria-current="page"] { color: var(--accent); }
+
+.shell-divider {
+  width: 1px; height: 1.5rem; background: var(--divider); margin: 0 0.6rem;
+}
+
+.shell-account {
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  padding: 0.25rem 0.6rem 0.25rem 0.25rem; margin-right: 0.35rem;
+  border-radius: 999px;
+  font-size: 0.875rem; font-weight: 500; text-decoration: none;
+  max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  transition: background-color 0.15s;
+}
+a.shell-account:where(:link, :visited) { color: var(--text); }
+a.shell-account:hover, a.shell-account[aria-current="page"] { background: var(--bg-soft); }
+.shell-avatar {
+  flex: none; display: inline-grid; place-items: center;
+  width: 1.6rem; height: 1.6rem; border-radius: 50%;
+  background: var(--accent-soft); color: var(--accent);
+  font-size: 0.75rem; font-weight: 600;
+}
+
+/* Pages without a sidebar sit under the bar, centred. */
+.shell { padding-top: 3rem; }
+
+/* Search, in the bar --------------------------------------------------------- */
+.search { position: relative; }
+
+.search-box {
+  display: flex; align-items: center; gap: 0.5rem;
+  height: 2.5rem; padding: 0 0.5rem 0 0.75rem;
+  background: var(--bg-alt); border: 1px solid transparent; border-radius: 8px;
+  color: var(--muted); cursor: text;
+  transition: border-color 0.15s;
+}
+.search-box:hover, .search-box:focus-within { border-color: var(--accent); }
+.search-icon { flex: none; }
+.search-input {
+  flex: 1; min-width: 0; height: 100%;
+  font: inherit; font-size: 0.875rem; color: var(--text);
+  background: transparent; border: 0; outline: 0; padding: 0;
+}
+.search-input::placeholder { color: var(--muted); }
+.search-input::-webkit-search-cancel-button { display: none; }
+.search-keys {
+  flex: none; font: inherit; font-size: 0.72rem; font-weight: 500;
+  color: var(--muted); border: 1px solid var(--divider); border-radius: 4px;
+  padding: 0 0.35rem; line-height: 1.4rem;
+}
+.search-box:focus-within .search-keys { display: none; }
+
+.search-results {
+  position: absolute; top: calc(100% + 0.5rem); left: 0; z-index: 70;
+  width: min(30rem, calc(100vw - 2rem));
+  max-height: min(70vh, 32rem); overflow: auto;
+  background: var(--bg); border: 1px solid var(--divider); border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.1), 0 2px 6px rgba(0, 0, 0, 0.08);
+  padding: 0.5rem;
+}
+.search-results ul { gap: 0.25rem; }
+.search-results li { border-radius: 8px; padding: 0.5rem 0.65rem; }
+.search-results li:hover { background: var(--bg-alt); }
+.search-results .tree-empty { margin: 0.4rem 0.5rem; }
+.search-name { text-decoration: none; }
+a.search-name:where(:link, :visited) { color: var(--heading); }
+a.search-name:hover { color: var(--accent); }
+
+/* The space: sidebar and page ------------------------------------------------ */
+.space-sidebar {
+  display: flex; flex-direction: column;
+  background: var(--bg-alt);
+}
+
+.sidebar-brand {
+  flex: none; display: flex; align-items: center;
+  height: var(--nav-height);
+  margin: 0 2rem;
+  border-bottom: 1px solid var(--divider);
+}
+
+.space-rail {
+  flex: 1 1 auto; min-height: 0;
+  overflow-y: auto; overscroll-behavior: contain;
+  padding: 0 2rem 6rem;
+}
+
+.sidebar-group {
+  padding: 1.25rem 0 1rem;
+  border-bottom: 1px solid var(--divider);
+  margin-bottom: 1.25rem;
+}
+
+.space-title {
+  display: flex; align-items: center; gap: 0.5rem; min-width: 0;
+  font-size: 0.875rem; font-weight: 700; line-height: 1.5rem;
+  color: var(--heading); padding: 0.25rem 0;
+}
+
+.space-home {
+  display: block; padding: 0.25rem 0; margin: 0; border: 0;
+  font-size: 0.875rem; font-weight: 400; line-height: 1.5rem;
+  text-decoration: none; transition: color 0.15s;
+}
+a.space-home:where(:link, :visited) { color: var(--muted); }
+a.space-home:hover { color: var(--heading); }
+a.space-home[aria-current="page"] { color: var(--accent); font-weight: 500; }
+
+.space-content { min-width: 0; padding: 3rem 2rem 4rem; }
+.space-content > * { max-width: 76rem; margin-inline: auto; }
+
+.space-localnav { display: none; }
+.space-backdrop { display: none; }
+
+/* The tree, in the sidebar's voice ------------------------------------------- */
+.tree { font-size: 0.875rem; }
+
+.tree-header {
+  font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em;
+  margin-bottom: 0.5rem;
+}
+
+/* Names wrap, as a docs sidebar's do, instead of running past the edge and
+   needing the column scrolled across to read them. */
+.tree-row {
+  width: auto; min-width: 0;
+  align-items: flex-start;
+  padding: 0.25rem 0; min-height: 0; line-height: 1.5rem;
+}
+.tree-toggle, .tree-toggle-spacer { margin-top: 0.2rem; }
+.tree-actions { margin-top: 0.1rem; }
+
+.tree-name {
+  flex: 1 1 auto; min-width: 0;
+  white-space: normal; overflow-wrap: anywhere;
+  transition: color 0.15s;
+}
+a.tree-name:where(:link, :visited) { color: var(--muted); }
+a.tree-name:hover { color: var(--heading); }
+a.tree-name[aria-current="page"] { color: var(--accent); font-weight: 500; }
+a.tree-folder-name:where(:link, :visited) { color: var(--heading); font-weight: 600; }
+a.tree-folder-name[aria-current="page"] { color: var(--accent); }
+
+.tree-level .tree-level {
+  border-left: 1px solid var(--divider);
+  margin-left: 0.5rem; padding-left: 0.6rem;
+}
+
+.file-mark {
+  opacity: 0.75; margin-right: 0.35rem;
+}
+
+/* The page's own contents, as a docs site's "On this page" rail ------------- */
+.page-grid { gap: 4rem; }
+
+@media (min-width: 75rem) {
+  .page-grid { grid-template-columns: minmax(0, 1fr) 14rem; }
+  .toc {
+    top: calc(var(--nav-height) + 2rem);
+    max-height: calc(100dvh - var(--nav-height) - 4rem);
+    border-left: 1px solid var(--divider);
+    padding-left: 1rem;
+  }
+}
+
+.toc h2 {
+  font-size: 0.875rem; font-weight: 600; text-transform: none; letter-spacing: 0;
+  color: var(--heading); margin: 0 0 0.5rem; line-height: 2rem;
+}
+.toc ul { gap: 0; }
+.toc a {
+  font-size: 0.875rem; line-height: 2rem; color: var(--muted);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  transition: color 0.15s;
+}
+.toc a:hover { color: var(--heading); }
+.toc-sub { padding-left: 1rem; }
+.toc-sub a { font-size: 0.875rem; }
+
+.prose h1 { font-size: 2rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; }
+.prose h2 {
+  font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.3;
+  margin: 3rem 0 1rem; padding-top: 1.5rem; border-top: 1px solid var(--divider);
+}
+.prose h3 { font-size: 1.2rem; font-weight: 600; letter-spacing: -0.01em; margin: 2rem 0 0.75rem; }
+.prose :is(h1, h2, h3, h4) { scroll-margin-top: calc(var(--nav-height) + 1.5rem); }
+.prose a { color: var(--accent); font-weight: 500; text-decoration: underline; text-underline-offset: 2px; }
+
+/* Desk: the sidebar is a fixed column and everything else moves over -------- */
+@media (min-width: 60rem) {
+  .space-sidebar {
+    position: fixed; top: 0; bottom: 0; left: 0; z-index: 40;
+    width: var(--sidebar-width);
+    border-right: 1px solid var(--divider);
+  }
+  .space-header { margin-left: var(--sidebar-width); }
+  .space-header .shell-brand { display: none; }
+  .space-content { margin-left: var(--sidebar-width); padding: 3rem 3rem 4rem; }
+  body:has(.space-shell) .site-footer { margin-left: var(--sidebar-width); }
+}
+
+/* Phone and narrow tablet: the sidebar is a drawer ---------------------------- */
+@media (max-width: 59.99rem) {
+  .shell-header { position: static; }
+  .shell-bar { flex-wrap: wrap; row-gap: 0.5rem; padding: 0.75rem 1rem; }
+  .shell-search { order: 10; flex: 1 0 100%; }
+  .shell-extra { margin-left: auto; flex-wrap: wrap; }
+  .shell-actions { flex-wrap: wrap; row-gap: 0.25rem; }
+  .shell-nav { line-height: 2.25rem; padding: 0 0.5rem; }
+  .shell-divider { display: none; }
+  .search-keys { display: none; }
+
+  .space-localnav {
+    display: flex; align-items: center;
+    position: sticky; top: 0; z-index: 30;
+    height: 3rem; padding: 0 1rem;
+    background: color-mix(in oklab, var(--bg) 92%, transparent);
+    backdrop-filter: saturate(180%) blur(8px);
+    -webkit-backdrop-filter: saturate(180%) blur(8px);
+    border-bottom: 1px solid var(--divider);
+  }
+  .space-menu-btn {
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    font: inherit; font-size: 0.82rem; font-weight: 500;
+    color: var(--text); background: transparent; border: 0; padding: 0.4rem 0;
+    cursor: pointer;
+  }
+  .space-menu-btn:hover { color: var(--heading); }
+
+  .space-sidebar {
+    position: fixed; top: 0; bottom: 0; left: 0; z-index: 60;
+    width: min(20rem, calc(100vw - 3rem));
+    transform: translateX(-100%); visibility: hidden;
+    transition: transform 0.25s ease, visibility 0s linear 0.25s;
+    box-shadow: 0 0 32px rgba(0, 0, 0, 0.18);
+  }
+  .space-sidebar.is-open {
+    transform: none; visibility: visible;
+    transition: transform 0.25s ease;
+  }
+  .sidebar-brand, .space-rail { margin: 0; padding-left: 1.5rem; padding-right: 1.5rem; }
+  .sidebar-brand { margin: 0 1.5rem; padding: 0; }
+  .space-backdrop {
+    display: block; position: fixed; inset: 0; z-index: 55;
+    background: rgba(0, 0, 0, 0.4);
+  }
+
+  .space-content { padding: 1.5rem 1rem 3rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .space-sidebar, .space-sidebar.is-open { transition: none; }
+}
+
+@media print {
+  .space-localnav, .space-backdrop { display: none !important; }
+  .space-content, .space-header, body:has(.space-shell) .site-footer { margin-left: 0 !important; }
+}
+
+/* Tree rows: the chip and the name sit side by side and the name wraps beside
+   the chip, never under it. */
+.tree-name { display: flex; align-items: flex-start; gap: 0; }
+.tree-name .file-mark { flex: none; margin-top: 0.3rem; }
+.tree-name .file-mark-folder { margin-top: 0.35rem; }
+
+/* On a desk the row's buttons float over the end of the row when it is
+   hovered rather than holding their width open all the time, which left the
+   names half the sidebar to wrap in. A touchscreen keeps them in the row. */
+@media (hover: hover) {
+  .tree-row { position: relative; }
+  .tree-row > .tree-actions {
+    position: absolute; right: 0; top: 0.2rem;
+    padding-left: 0.75rem;
+    background: linear-gradient(to right, transparent, var(--bg-alt) 0.75rem);
+  }
+}
+
+.tree-header .tree-actions button { font-size: 0.7rem; padding: 0.15rem 0.4rem; }
+
+.space-rename {
+  background: none; border: 1px solid var(--divider); border-radius: 4px;
+  color: var(--muted); font: inherit; font-size: 0.68rem; font-weight: 500;
+  line-height: 1.2; padding: 0.1rem 0.4rem;
+  cursor: pointer; opacity: 0; transition: opacity 0.12s;
+}
+.sidebar-group:hover .space-rename, .space-rename:focus-visible { opacity: 1; }
+.space-rename:hover { color: var(--heading); border-color: var(--muted); }
+@media (hover: none) { .space-rename { opacity: 1; } }
+
+/* Wide documents (mockups, prototypes) keep the full width of the pane. */
+.space-content > :has(.prose-wide) { max-width: none; }
+
+/* A little more room for names: a wider column with narrower gutters, and a
+   chip that marks the format without taking a third of the row. */
+:root { --sidebar-width: 300px; }
+@media (min-width: 60rem) {
+  .sidebar-brand { margin: 0 1.75rem; }
+  .space-rail { padding: 0 1.75rem 6rem; }
+}
+.tree .file-mark {
+  width: 2rem; padding: 0 0.15rem; margin-right: 0.45rem;
+  border-color: transparent; background: var(--bg-soft);
+  font-size: 0.55rem;
+}
+.tree .file-mark-folder { background: none; }
+.tree-level .tree-level { margin-left: 0.5rem; padding-left: 0.4rem; }
+
+.btn { white-space: nowrap; }
+.page-actions { flex-wrap: wrap; }
+@media (max-width: 40rem) { .page-actions { justify-content: flex-start; } }

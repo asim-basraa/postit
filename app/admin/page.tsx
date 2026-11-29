@@ -31,8 +31,9 @@ export default async function AdminPage() {
   const users = await listUsers();
 
   return (
-    <main className="shell shell-wide">
+    <>
       <AppHeader email={user.email} admin />
+      <main className="shell shell-wide">
 
       <h1>People</h1>
       <p className="lede">
@@ -42,5 +43,6 @@ export default async function AdminPage() {
 
       <Users initial={users} me={user.id} />
     </main>
+    </>
   );
 }

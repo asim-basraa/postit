@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import type { SearchHit } from "@/lib/search";
 
@@ -9,6 +10,40 @@ export function Search({ spaceId }: { spaceId: string }) {
   const [hits, setHits] = useState<SearchHit[] | null>(null);
   const [searching, setSearching] = useState(false);
   const listId = useId();
+  const input = useRef<HTMLInputElement>(null);
+
+  // The results are a dropdown under the top bar now, so following one has to
+  // put it away: the bar outlives the page, and the list would sit over the
+  // page you just asked for.
+  const pathname = usePathname();
+  useEffect(() => setQuery(""), [pathname]);
+
+  // Ctrl+K (Cmd+K on a Mac) and "/" put you in the box from anywhere on the
+  // page, as they do on most documentation sites. "/" only when you are not
+  // already typing somewhere, or it could never be typed into a page.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const typing =
+        !!target &&
+        (target.isContentEditable ||
+          ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName));
+      if (
+        ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") ||
+        (event.key === "/" && !typing)
+      ) {
+        event.preventDefault();
+        input.current?.focus();
+        input.current?.select();
+      }
+      if (event.key === "Escape" && target === input.current) {
+        setQuery("");
+        input.current?.blur();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
 
   // Guards against an older response landing after a newer one and overwriting
   // it, which shows results for a query the reader has already moved on from.
@@ -44,16 +79,22 @@ export function Search({ spaceId }: { spaceId: string }) {
 
   return (
     <div className="search">
-      <label className="field">
-        <span className="field-label">Search</span>
+      <label className="search-box">
+        <span className="visually-hidden">Search</span>
+        <svg className="search-icon" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+          <circle cx="7" cy="7" r="4.75" fill="none" stroke="currentColor" strokeWidth="1.5" />
+          <path d="m10.5 10.5 3 3" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
         <input
-          className="input input-small"
+          ref={input}
+          className="search-input"
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Find a page"
+          placeholder="Search"
           aria-controls={listId}
         />
+        <kbd className="search-keys" aria-hidden="true">Ctrl K</kbd>
       </label>
 
       {hits === null ? null : (

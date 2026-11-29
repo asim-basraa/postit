@@ -38,8 +38,9 @@ export default async function McpSettingsPage() {
     : (process.env.NEXT_PUBLIC_SITE_URL ?? "");
 
   return (
-    <main className="shell">
+    <>
       <AppHeader email={user.email} />
+      <main className="shell">
 
       <p className="crumb">
         <Link href="/account">Your account</Link>
@@ -83,5 +84,6 @@ export default async function McpSettingsPage() {
         endpoint={`${base}/api/mcp`}
       />
     </main>
+    </>
   );
 }

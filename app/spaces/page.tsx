@@ -29,8 +29,9 @@ export default async function SpacesPage() {
   ]);
 
   return (
-    <main className="shell">
+    <>
       <AppHeader email={user.email} admin={admin} />
+      <main className="shell">
 
       <Shared shares={shares} />
 
@@ -101,6 +102,7 @@ export default async function SpacesPage() {
         <NewSpaceForm />
       </section>
     </main>
+    </>
   );
 }
 
