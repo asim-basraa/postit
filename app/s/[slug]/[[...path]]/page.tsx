@@ -10,6 +10,9 @@ import { currentUser } from "@/lib/supabase/server";
 import { Share } from "../Share";
 import { Mermaid } from "../Mermaid";
 import { Comments } from "../Comments";
+import { CommentsProvider } from "../CommentsContext";
+import { DocComments } from "../DocComments";
+import type { Comment } from "@/lib/comment-threads";
 import { History } from "../History";
 import { PrintPdf } from "../PrintPdf";
 import { NewChild } from "../NewChild";
@@ -275,13 +278,25 @@ export default async function NodePage({
     // reading column keeps a measure of its own rather than running the whole
     // width of a workspace pane, because a line the eye loses its place on
     // halfway across is the one thing that actually makes reading harder.
+    <MaybeComments
+      user={user}
+      nodeId={node.id}
+      canModerate={canAdmin}
+      isAuthor={review?.may_ask === true}
+      contentVersion={node.content_version ?? null}
+      comments={comments}
+    >
     <div className="page-grid">
       <div className="page-col">
         {actions}
 
         {review ? <Review nodeId={node.id} review={review} /> : null}
 
-        {rendered ? (
+        {rendered && user ? (
+          // Signed in, a document's words can be commented on: highlights in
+          // the text, the conversation in the margin beside it.
+          <DocComments html={`<h1>${escapeHtml(node.name)}</h1>` + rendered.html} />
+        ) : rendered ? (
           <article
             className="prose"
             // Safe: renderMarkdown sanitizes author HTML before KaTeX and Shiki
@@ -352,18 +367,45 @@ export default async function NodePage({
           </nav>
         ) : null}
 
-        {user ? (
-          <Comments
-            nodeId={node.id}
-            viewerId={user.id}
-            canModerate={canAdmin}
-            initialComments={comments}
-          />
-        ) : null}
+        {user ? <Comments /> : null}
       </div>
 
       {rendered ? <Toc headings={rendered.headings} /> : null}
     </div>
+    </MaybeComments>
+  );
+}
+
+/** The page's conversation, for whoever is signed in; nothing for anybody else. */
+function MaybeComments({
+  user,
+  nodeId,
+  canModerate,
+  isAuthor,
+  contentVersion,
+  comments,
+  children,
+}: {
+  user: { id: string } | null;
+  nodeId: string;
+  canModerate: boolean;
+  isAuthor: boolean;
+  contentVersion: number | null;
+  comments: Comment[];
+  children: React.ReactNode;
+}) {
+  if (!user) return <>{children}</>;
+  return (
+    <CommentsProvider
+      nodeId={nodeId}
+      viewerId={user.id}
+      canModerate={canModerate}
+      isAuthor={isAuthor}
+      contentVersion={contentVersion}
+      initialComments={comments}
+    >
+      {children}
+    </CommentsProvider>
   );
 }
 

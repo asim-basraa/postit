@@ -1138,6 +1138,113 @@ a.tree-name[aria-current="page"] { color: var(--accent); font-weight: 600; }
 .comment-input { resize: vertical; font: inherit; line-height: 1.5; }
 .comment-actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.5rem; }
 
+/* Comments on the words of a document ----------------------------------------
+   The page column is the container, so whether there is room for a margin is
+   decided by the column's own width, sidebar and contents rail already taken
+   out. Without room, the comments stay in the panel under the page and the
+   highlights lead there. */
+.page-col { container: pagecol / inline-size; }
+
+.doc-wrap { position: relative; }
+.doc-margin { display: none; }
+
+@container pagecol (min-width: 50rem) {
+  .doc-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(14rem, 17rem);
+    column-gap: 1.75rem;
+  }
+  .doc-wrap > .prose { grid-column: 1; grid-row: 1; min-width: 0; }
+  .doc-margin { display: block; grid-column: 2; grid-row: 1; position: relative; }
+  /* In the margin, so not twice. */
+  .comment-thread-inline-live { display: none; }
+}
+
+mark.doc-hl {
+  background: color-mix(in oklab, var(--warn) 22%, transparent);
+  color: inherit;
+  border-bottom: 2px solid color-mix(in oklab, var(--warn) 65%, transparent);
+  border-radius: 2px;
+  cursor: pointer;
+  padding: 0;
+}
+mark.doc-hl.doc-hl-addressed {
+  background: color-mix(in oklab, var(--ok) 12%, transparent);
+  border-bottom-style: dashed;
+  border-bottom-color: color-mix(in oklab, var(--ok) 60%, transparent);
+}
+mark.doc-hl.doc-hl-active, mark.doc-hl.doc-hl-draft {
+  background: color-mix(in oklab, var(--warn) 40%, transparent);
+  border-bottom-color: var(--warn);
+}
+
+.doc-card {
+  position: absolute; left: 0; right: 0;
+  border: 1px solid var(--border); border-radius: 10px;
+  background: var(--panel); padding: 0.65rem 0.75rem;
+  font-size: 0.85rem;
+  transition: top 0.15s ease, box-shadow 0.15s ease;
+}
+.doc-card .comment-body { font-size: 0.84rem; }
+.doc-card .comment-head { gap: 0.4rem; }
+.doc-card .comment-replies { margin-top: 0.6rem; padding-left: 0.7rem; gap: 0.6rem; }
+.doc-card-active {
+  border-color: color-mix(in oklab, var(--warn) 70%, var(--border));
+  box-shadow: 0 4px 18px rgb(0 0 0 / 0.1);
+  z-index: 2;
+}
+.doc-card-gone { border-style: dashed; }
+
+.doc-composer-below {
+  left: 0; right: auto; width: min(100%, 30rem); z-index: 6;
+}
+
+.doc-select-btn {
+  position: absolute; z-index: 5;
+  box-shadow: 0 3px 12px rgb(0 0 0 / 0.15);
+}
+
+.doc-block-btn {
+  position: absolute; left: -1.55rem; z-index: 3;
+  width: 1.3rem; height: 1.3rem; padding: 0; margin-top: 0.2rem;
+  border: 1px solid var(--border); border-radius: 999px;
+  background: var(--panel); color: var(--muted);
+  font-size: 0.9rem; line-height: 1; cursor: pointer;
+}
+.doc-block-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+.comment-anchor { margin: 0 0 0.45rem; font-size: 0.8rem; color: var(--muted); }
+.comment-quote {
+  background: none; border: 0; padding: 0 0 0 0.5rem; font: inherit; color: inherit;
+  text-align: left; border-left: 2px solid color-mix(in oklab, var(--warn) 60%, transparent);
+  display: block; font-style: italic;
+}
+button.comment-quote { cursor: pointer; }
+button.comment-quote:hover { color: var(--text); }
+.comment-anchor-gone .comment-quote { text-decoration: line-through; border-left-color: var(--border); }
+.comment-anchor-flag {
+  display: inline-block; margin-bottom: 0.3rem;
+  font-size: 0.68rem; font-style: normal; text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--warn);
+}
+
+.comment-status {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem;
+  margin-top: 0.5rem; font-size: 0.78rem;
+}
+.comment-status-chip {
+  font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em;
+  border: 1px solid var(--border); border-radius: 999px; padding: 0.05rem 0.45rem;
+  color: var(--muted);
+}
+.comment-status-addressed { color: var(--ok); border-color: color-mix(in oklab, var(--ok) 50%, var(--border)); }
+.comment-status-resolved { color: var(--ok); }
+.comment-status-open { color: var(--warn); border-color: color-mix(in oklab, var(--warn) 50%, var(--border)); }
+.comment-status-note { color: var(--muted); }
+.comment-status-moves { display: inline-flex; gap: 0.6rem; }
+.comment-status-moves .comment-reply-link { margin-top: 0; }
+.comment-status-form { flex-basis: 100%; }
+
 /* Documentation */
 .docs { max-width: 46rem; }
 .docs .prose h2 { margin-top: 2.75rem; }
@@ -1778,7 +1885,9 @@ html, body { max-width: 100%; overflow-x: clip; }
   }
   html, body { background: #fff; color: #000; }
   .space-header, .space-sidebar, .page-actions, .review, .backlinks,
-  .comments, .toc, .site-footer, .shell-header { display: none !important; }
+  .comments, .toc, .site-footer, .shell-header, .doc-margin, .doc-select-btn, .doc-composer { display: none !important; }
+  .doc-wrap { display: block !important; }
+  mark.doc-hl { background: none; border: 0; }
   .space-shell { padding: 0; }
   .space-body, .page-grid { display: block; }
   .space-content, .page-col { max-width: none; padding: 0; }

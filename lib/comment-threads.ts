@@ -1,7 +1,30 @@
-import type { CommentAnchor, CommentStatus } from "@wave/spec/anchor";
+import type { CommentAnchor as ScreenAnchor, CommentStatus } from "@wave/spec/anchor";
+import { describeAnchor as describeScreenAnchor } from "@wave/spec/anchor";
+import type { QuoteAnchor } from "@/lib/doc-anchor";
 
-export type { CommentAnchor, CommentStatus } from "@wave/spec/anchor";
-export { STATUS_LABELS, describeAnchor } from "@wave/spec/anchor";
+export type { CommentStatus } from "@wave/spec/anchor";
+export type { QuoteAnchor } from "@/lib/doc-anchor";
+export { STATUS_LABELS } from "@wave/spec/anchor";
+
+/**
+ * Where a comment points: somewhere on a mockup (Wave's shapes), or a run of
+ * words in a Markdown page (Post-it's own). Null for the page as a whole.
+ */
+export type CommentAnchor = ScreenAnchor | QuoteAnchor;
+
+/** A short description of where a comment points, for lists. */
+export function describeAnchor(anchor: CommentAnchor | null | undefined): string {
+  if (anchor?.kind === "quote") {
+    const quote = anchor.quote.length > 80 ? `${anchor.quote.slice(0, 80)}…` : anchor.quote;
+    return `"${quote}"${anchor.section_title ? ` in ${anchor.section_title}` : ""}`;
+  }
+  return describeScreenAnchor(anchor);
+}
+
+/** Whether a comment is about words in a document. */
+export function isQuoteAnchor(anchor: CommentAnchor | null | undefined): anchor is QuoteAnchor {
+  return anchor?.kind === "quote";
+}
 
 export type Comment = {
   id: string;
