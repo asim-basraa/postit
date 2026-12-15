@@ -2,6 +2,7 @@ import { createClient, currentUser } from "@/lib/supabase/server";
 import type { Comment } from "@/lib/comment-threads";
 
 import type { CommentAnchor, CommentStatus } from "@/lib/comment-threads";
+import { QUOTE_LIMIT } from "@/lib/doc-anchor";
 
 export type { Comment, CommentThread, CommentAnchor, CommentStatus } from "@/lib/comment-threads";
 export { buildThreads } from "@/lib/comment-threads";
@@ -141,6 +142,20 @@ export function readAnchor(value: unknown): CommentAnchor | null {
   const str = (v: unknown, max = 500) => (typeof v === "string" && v.length <= max ? v : null);
   const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
   switch (a.kind) {
+    case "quote": {
+      const quote = str(a.quote, QUOTE_LIMIT);
+      if (!quote || !quote.trim()) return null;
+      const offset = num(a.offset);
+      return {
+        kind: "quote",
+        quote,
+        prefix: str(a.prefix, 200) ?? "",
+        suffix: str(a.suffix, 200) ?? "",
+        offset: offset !== null && offset >= 0 ? Math.floor(offset) : null,
+        section: str(a.section, 200),
+        section_title: str(a.section_title, 200),
+      };
+    }
     case "node": {
       const pid = str(a.pid, 100);
       return pid ? { kind: "node", pid, slug: str(a.slug, 200), text: str(a.text, 300) ?? undefined } : null;

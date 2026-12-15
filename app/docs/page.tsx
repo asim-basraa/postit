@@ -224,7 +224,9 @@ export default function DocsPage() {
           </li>
           <li>
             <code>list_comments</code> and <code>add_comment</code>, to read and
-            join the conversation on a page
+            join the conversation on a page. On a document, a comment can be
+            pinned to the words it is about by quoting them, and shows beside
+            those words like anybody else&apos;s
           </li>
         </ul>
 

@@ -1,5 +1,6 @@
 import { createWaveHandlers, loadScreenView, projectPrototypeOf, prototypeOf, prototypeScreenHtml, type PrototypeView, type ScreenView } from "@wave/server";
 import type { Comment } from "@/lib/comment-threads";
+import type { CommentAnchor as ScreenAnchor } from "@wave/spec/anchor";
 import { postitWave, type PostitScreen } from "@/lib/wave-host";
 
 /**
@@ -10,8 +11,14 @@ import { postitWave, type PostitScreen } from "@/lib/wave-host";
  * decide everything.
  */
 
-/** A review screen's data with Post-it's own fields filled in. */
-export type MockupView = Omit<ScreenView, "node" | "comments"> & { node: PostitScreen; comments: Comment[] };
+/**
+ * A review screen's data with Post-it's own fields filled in. A screen's
+ * comments point at places on a screen, never at words in a document.
+ */
+export type MockupView = Omit<ScreenView, "node" | "comments"> & {
+  node: PostitScreen;
+  comments: (Omit<Comment, "anchor"> & { anchor?: ScreenAnchor | null })[];
+};
 
 export async function loadMockupView(nodeId: string, version?: number | null): Promise<MockupView | null> {
   return (await loadScreenView(await postitWave(), nodeId, version)) as MockupView | null;

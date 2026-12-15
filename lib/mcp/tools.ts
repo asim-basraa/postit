@@ -21,6 +21,7 @@ import {
   removeArtifact,
 } from "@/lib/artifacts";
 import { COMMENT_LIMIT, type CommentAnchor, type CommentStatus } from "@/lib/comments";
+import { QUOTE_LIMIT, plainForMatch, type QuoteAnchor } from "@/lib/doc-anchor";
 import { describeFindings } from "@wave/server";
 import { createWaveTools, describeAnchorForAgent, fetchAsset } from "@wave/mcp";
 import { postitWave, recordMockupVersion, siteOrigin } from "@/lib/wave-host";
@@ -1087,7 +1088,7 @@ const STATUS_FILTERS = ["open", "addressed", "resolved", "wont_fix", "unresolved
 const listComments: ToolDefinition = {
   name: "list_comments",
   description:
-    "The comments on a page, or on every screen of a flow, oldest first, with who wrote each one, where on a mockup it points (data-wave-id, slug, text or quoted words), its status (open, addressed, resolved, wont_fix) and its id. Replies appear under the comment they answer. To pick up feedback on a flow of mockups, pass flow_id and status 'open'.",
+    "The comments on a page, or on every screen of a flow, oldest first, with who wrote each one, where it points (on a mockup: data-wave-id, slug, text or quoted words; on a document: the quoted words and their section), its status (open, addressed, resolved, wont_fix) and its id. Replies appear under the comment they answer. To pick up feedback on a flow of mockups, pass flow_id and status 'open'.",
   inputSchema: {
     type: "object",
     properties: {
@@ -1150,7 +1151,11 @@ const listComments: ToolDefinition = {
       lines.push(`# ${page.name} (path: ${page.path}, id: ${page.id}, version ${page.content_version})`, "");
       for (const row of top) {
         shown++;
-        const where = row.anchor ? describeAnchorForAgent(row.anchor) : "the page as a whole";
+        const where = !row.anchor
+          ? "the page as a whole"
+          : row.anchor.kind === "quote"
+            ? `the words "${row.anchor.quote}"${row.anchor.section_title ? ` in the section "${row.anchor.section_title}"` : ""}`
+            : describeAnchorForAgent(row.anchor);
         lines.push(
           `## ${row.status ?? "comment"} · ${row.author_email} · ${row.created_at}`,
           `comment_id: ${row.id}`,
@@ -1183,7 +1188,7 @@ const listComments: ToolDefinition = {
 const addComment: ToolDefinition = {
   name: "add_comment",
   description:
-    "Add a comment to a page. Top level only: leave a whole review as a single comment, and let the people on the page reply to it themselves. Being able to read the page is enough; it does not require permission to edit.",
+    "Add a comment to a page. Top level only: leave a whole review as a single comment, and let the people on the page reply to it themselves. On a Markdown page, pass quote to pin the comment to those words (shown highlighted, with the comment beside them); leave it out to comment on the page as a whole. Being able to read the page is enough; it does not require permission to edit.",
   inputSchema: {
     type: "object",
     properties: {
@@ -1194,6 +1199,11 @@ const addComment: ToolDefinition = {
         type: "string",
         description:
           "The comment, as Markdown. One comment, however long: do not split a review across several.",
+      },
+      quote: {
+        type: "string",
+        description:
+          "Markdown pages only: the exact words the comment is about, as plain text from one passage of the page (up to 1000 characters). The first occurrence is used, so quote enough to be unique.",
       },
     },
     required: ["body"],
@@ -1209,6 +1219,22 @@ const addComment: ToolDefinition = {
       return { error: `Keep a comment under ${COMMENT_LIMIT} characters.` };
     }
 
+    // Pinned to words in a document, when asked. Checked against the page's
+    // source so an agent finds out now, not a reader later, that the words it
+    // quoted are not on the page.
+    let anchor: QuoteAnchor | null = null;
+    const quote = typeof args.quote === "string" ? args.quote.trim() : "";
+    if (quote) {
+      if (node.content_type !== "article" && node.content_type !== "skill") {
+        return { error: "quote is for Markdown pages. Leave it out to comment on this page as a whole." };
+      }
+      if (quote.length > QUOTE_LIMIT) return { error: `Quote fewer than ${QUOTE_LIMIT} characters.` };
+      if (!plainForMatch(node.content ?? "").includes(plainForMatch(quote))) {
+        return { error: "Those words are not on the page. Quote plain text from one passage, exactly as it reads." };
+      }
+      anchor = { kind: "quote", quote, prefix: "", suffix: "", offset: null, section: null, section_title: null };
+    }
+
     // author_id is the token's owner, and the insert policy independently
     // requires it to match the session. A token cannot post as somebody else
     // even if this line were wrong.
@@ -1217,6 +1243,8 @@ const addComment: ToolDefinition = {
       author_id: session.userId,
       parent_id: null,
       body,
+      anchor,
+      content_version: anchor ? node.content_version : null,
     });
 
     // Not-found rather than forbidden, like everything else here: a refusal
