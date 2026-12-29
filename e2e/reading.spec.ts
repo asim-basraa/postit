@@ -90,26 +90,31 @@ test.describe("Reading a page", () => {
     await expect(page.locator("#going-further")).toBeVisible();
   });
 
-  test("keeps prose to a measure while a table takes the room it needs", async () => {
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto(href);
-
+  test("keeps prose to a measure that grows with the window, while a table takes the room it needs", async () => {
     const paragraph = page
       .locator(".prose > p")
       .filter({ hasText: "Some prose in the first section." });
-    const width = await paragraph.evaluate((el) => el.getBoundingClientRect().width);
+    const widthOf = (l: ReturnType<Page["locator"]>) =>
+      l.evaluate((el) => el.getBoundingClientRect().width);
 
-    // 46rem at the default root size. The number that matters is that it is a
-    // measure at all: without one this ran the whole width of the pane.
-    expect(width).toBeLessThanOrEqual(46 * 16 + 1);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(href);
+    const laptop = await widthOf(paragraph);
 
     const table = page.locator(".prose table").first();
-    const column = await page
-      .locator(".page-col")
-      .evaluate((el) => el.getBoundingClientRect().width);
-    const tableWidth = await table.evaluate((el) => el.getBoundingClientRect().width);
+    const column = await widthOf(page.locator(".page-col"));
+    const tableWidth = await widthOf(table);
     expect(tableWidth).toBeGreaterThan(46 * 16);
     expect(tableWidth).toBeLessThanOrEqual(column + 1);
+
+    // A wide desk gives the words more room instead of leaving them in a strip
+    // down the middle, but still to a measure: 64rem at the default root size.
+    // Without one this ran the whole width of the pane.
+    await page.setViewportSize({ width: 2560, height: 1200 });
+    const desk = await widthOf(paragraph);
+    expect(desk).toBeGreaterThan(laptop);
+    expect(desk).toBeLessThanOrEqual(64 * 16 + 1);
+    expect(await widthOf(table)).toBeGreaterThanOrEqual(desk - 1);
   });
 
   test("leaves no link to the browser's own colours", async () => {

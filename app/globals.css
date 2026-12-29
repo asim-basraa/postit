@@ -24,6 +24,12 @@
   --json-boolean: #5b3fbf;
   --nav-height: 64px;
   --sidebar-width: 288px;
+  /* The reading measure. It grows with the window instead of holding one
+     width: 46rem on a laptop, up to 64rem on a wide desk, so the words use the
+     room a bigger screen gives them rather than sitting in a strip down the
+     middle of it. A narrow window is narrower than any of this, and there the
+     column is simply as wide as the window. */
+  --measure: clamp(46rem, 28rem + 30vw, 64rem);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -386,6 +392,8 @@ footer {
 
 /* Reading */
 .prose { font-size: 1.02rem; line-height: 1.75; }
+/* A longer line wants slightly larger type to stay easy to follow. */
+@media (min-width: 100rem) { .prose { font-size: 1.08rem; } }
 
 /* A measure, set on the blocks rather than on .prose itself.
    A line of text has a comfortable length, somewhere around 70 characters, and
@@ -394,7 +402,7 @@ footer {
    capping the container would be the wrong cap: it is the paragraphs that need
    it. This way the text reads at a measure while the wide things still have the
    whole pane. */
-.prose > * { max-width: 46rem; }
+.prose > * { max-width: var(--measure); }
 .prose > pre,
 .prose > table,
 .prose > figure,
@@ -445,16 +453,15 @@ footer {
    worth. */
 .page-grid {
   display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem;
-  /* The reading column and the rail together. Past this there is nothing left
-     to gain from more width: the text is already at its measure, and a code
-     block three feet wide is not easier to read than one that is not. */
-  max-width: 81rem;
+  /* The reading column and the rail together, wide enough for the measure at
+     its widest plus the rail. Past this the page centres in the space. */
+  max-width: 100rem;
 }
 .page-col { min-width: 0; }
 
 .toc { display: none; }
 
-@media (min-width: 75rem) {
+@media (min-width: 85rem) {
   .page-grid { grid-template-columns: minmax(0, 1fr) 14rem; align-items: start; }
 
   .toc {
@@ -890,7 +897,7 @@ a.tree-name[aria-current="page"] { color: var(--accent); font-weight: 600; }
   margin: 0 0 1.25rem; font-size: 0.85rem;
   /* The reading measure, so it lines up with the document rather than running
      wider than the words it is about. */
-  max-width: 46rem;
+  max-width: var(--measure);
 }
 
 .review-open, .review-approved {
@@ -1246,7 +1253,8 @@ button.comment-quote:hover { color: var(--text); }
 .comment-status-form { flex-basis: 100%; }
 
 /* Documentation */
-.docs { max-width: 46rem; }
+/* The shell's padding on either side of the measure. */
+.docs { max-width: calc(var(--measure) + 3rem); }
 .docs .prose h2 { margin-top: 2.75rem; }
 .docs .prose h3 { margin-top: 1.75rem; }
 .docs .lede { font-size: 1.02rem; }
@@ -2108,7 +2116,7 @@ a.space-home:hover { color: var(--heading); }
 a.space-home[aria-current="page"] { color: var(--accent); font-weight: 500; }
 
 .space-content { min-width: 0; padding: 3rem 2rem 4rem; }
-.space-content > * { max-width: 76rem; margin-inline: auto; }
+.space-content > * { max-width: 100rem; margin-inline: auto; }
 
 .space-localnav { display: none; }
 .space-backdrop { display: none; }
@@ -2154,7 +2162,7 @@ a.tree-folder-name[aria-current="page"] { color: var(--accent); }
 /* The page's own contents, as a docs site's "On this page" rail ------------- */
 .page-grid { gap: 4rem; }
 
-@media (min-width: 75rem) {
+@media (min-width: 85rem) {
   .page-grid { grid-template-columns: minmax(0, 1fr) 14rem; }
   .toc {
     top: calc(var(--nav-height) + 2rem);
